@@ -7,11 +7,18 @@ const { company, contact, experience } = siteConfig;
 
 import { Image } from "astro:assets";
 import { Button } from "@/components/ui/button";
+
+const rolesJSON = JSON.stringify([
+  'Engineer',
+  'Scientist',
+  'Analyst'
+]);
+
 ---
 
 <Layout
-  title="Eduardo Calvo | UI Designer & Frontend Developer"
-  description="Passionate UI designer and frontend developer with 8+ years of experience crafting digital experiences that blend aesthetics with functionality."
+  title="Artha Portfolio"
+  description="Data Specialist with expertise in Google BigQuery warehousing, automated Dataform pipelines, Python ETL workflows, and machine learning solutions."
   keywords="UI Designer, Frontend Developer, Madrid, React, Vue.js, TypeScript, Tailwind CSS, Figma"
   type="profile"
   tags={company.specialties}
@@ -47,7 +54,7 @@ import { Button } from "@/components/ui/button";
           {company.name}
         </h1>
         <h2 class="text-balance font-normal text-2xl">
-          {company.description}
+          Data <span class="typed" id="typed-roles" data-roles={rolesJSON}></span><span class="typed-cursor" aria-hidden="true">|</span>
         </h2>
         <p class="text-sm text-gray-500">{company.longDescription}</p>
       </div>
@@ -86,3 +93,60 @@ import { Button } from "@/components/ui/button";
     <ListProjects />
   </Fragment>
 </Layout>
+
+
+<script>
+  function initTypedRoles() {
+    const el = document.getElementById('typed-roles');
+
+    if (!(el instanceof HTMLElement)) {
+      return;
+    }
+
+    const roles: string[] = JSON.parse(el.dataset.roles ?? '[]');
+
+    if (roles.length === 0) {
+      return;
+    }
+
+    let roleIndex = 0;
+    let charIndex = 0;
+    let deleting = false;
+    let timeoutId: number | undefined;
+
+    const tick = () => {
+      const word = roles[roleIndex];
+
+      if (!deleting) {
+        charIndex++;
+        el.textContent = word.slice(0, charIndex);
+
+        if (charIndex === word.length) {
+          deleting = true;
+          timeoutId = window.setTimeout(tick, 1800);
+          return;
+        }
+
+        timeoutId = window.setTimeout(tick, 70);
+      } else {
+        charIndex--;
+        el.textContent = word.slice(0, charIndex);
+
+        if (charIndex === 0) {
+          deleting = false;
+          roleIndex = (roleIndex + 1) % roles.length;
+          timeoutId = window.setTimeout(tick, 350);
+          return;
+        }
+
+        timeoutId = window.setTimeout(tick, 35);
+      }
+    };
+
+    tick();
+  }
+
+
+  // So that we don't have to refresh the page to trigger the typing effect after client navigation
+  document.addEventListener('astro:page-load', initTypedRoles);
+</script>

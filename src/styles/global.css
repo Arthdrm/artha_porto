@@ -4,6 +4,69 @@
 
 @custom-variant dark (&:is(.dark *));
 
+aside {
+  background-color: #f8fafc;
+  border-left: 4px solid #3b82f6;
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+}
+
+aside p:first-child {
+  margin-top: 0;
+}
+
+aside p:last-child {
+  margin-bottom: 0;
+}
+
+/* Notion-style inline code badge */
+:not(pre) > code {
+  background-color: rgba(135, 131, 120, 0.15);
+  color: #eb5757; /* Notion's classic coral-red text; use 'inherit' for plain dark text */
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.875em;
+  padding: 0.2em 0.4em;
+  border-radius: 4px;
+}
+
+/* Optional: Dark mode adjustment if your blog supports a .dark class */
+.dark :not(pre) > code {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ff7b72;
+}
+
+/* Multi-line fenced code block container */
+pre.astro-code {
+  background-color: #f7f6f3 !important; /* Notion's exact light-mode code block fill */  
+  padding: 1.15rem 1.25rem;
+  margin: 1.5rem 0;
+  border-radius: 8px;
+  border: 1px solid rgba(135, 131, 120, 0.2);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  overflow-x: auto; /* Lets long lines scroll horizontally without breaking page width */
+}
+
+/* Ensure inner <code> inherits clean block formatting */
+pre.astro-code > code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  color: inherit;
+}
+
+/* Custom thin scrollbar for horizontal overflow */
+pre.astro-code::-webkit-scrollbar {
+  height: 6px;
+}
+
+pre.astro-code::-webkit-scrollbar-thumb {
+  background-color: rgba(135, 131, 120, 0.35);
+  border-radius: 9999px;
+}
+
 :root {
   --background: oklch(0.9911 0 0);
   --foreground: oklch(0.2046 0 0);
@@ -186,6 +249,8 @@
     @apply [&>code]:text-sm [&>code]:font-mono [&>code]:bg-gray-100 [&>code]:px-1.5 [&>code]:py-0.5 [&>code]:rounded;
     @apply [&>pre]:bg-gray-900 [&>pre]:text-gray-50 [&>pre]:p-4 [&>pre]:rounded-lg [&>pre]:my-6 [&>pre]:overflow-x-auto [&>pre]:max-w-full [&>pre>code]:bg-transparent [&>pre>code]:p-0 [&>pre>code]:whitespace-pre;
     @apply [&>img]:rounded-lg [&>img]:shadow-md [&>img]:my-8;
+    @apply [&>figure.notion-figure]:my-8 [&>figure.notion-figure>img]:rounded-lg [&>figure.notion-figure>img]:shadow-md;
+    @apply [&>figure.notion-figure>figcaption]:mt-2.5 [&>figure.notion-figure>figcaption]:text-xs [&>figure.notion-figure>figcaption]:text-foreground/60 [&>figure.notion-figure>figcaption]:leading-relaxed;
     @apply [&>ul]:list-disc [&>ul]:pl-6 [&>ul]:mb-6 [&>ol]:list-decimal [&>ol]:pl-6 [&>ol]:mb-6 [&>ul>li]:mb-2 [&>ul>li]:marker:text-gray-500 [&>ul>li]:text-sm [&>ol>li]:mb-2 [&>ol>li]:marker:text-gray-500 [&>ol>li]:text-sm;
     @apply [&>hr]:my-8 [&>hr]:border-gray-200;
     @apply [&>table]:w-full [&>table]:my-6 [&>table>thead>tr>th]:border [&>table>thead>tr>th]:border-gray-300 [&>table>thead>tr>th]:p-2 [&>table>thead>tr>th]:bg-gray-100 [&>table>tbody>tr>td]:border [&>table>tbody>tr>td]:border-gray-300 [&>table>tbody>tr>td]:p-2;

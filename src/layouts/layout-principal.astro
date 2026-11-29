@@ -16,6 +16,7 @@ import {
 import Fade from "@/components/fade.astro";
 import Head from "@/components/head.astro";
 import siteConfig from "@/config/site.json";
+import 'katex/dist/katex.min.css';
 
 // Extend the Props interface to include all head options
 interface Props {
@@ -81,7 +82,7 @@ const footerSocials = [
     <Fade
       side="top"
       background="white"
-      className="!fixed z-2"
+      className="fixed! z-2"
       height="30px"
       stop="25%"
       blur="4px"
@@ -150,7 +151,7 @@ const footerSocials = [
     <Fade
       background="white"
       side="bottom"
-      className="!fixed z-2"
+      className="fixed! z-2"
       height="30px"
       stop="25%"
       blur="4px"
