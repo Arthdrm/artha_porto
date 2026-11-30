@@ -245,18 +245,18 @@ pre.astro-code::-webkit-scrollbar-thumb {
     @apply [&>h1]:text-3xl md:[&>h1]:text-[2rem] [&>h2]:text-2xl md:[&>h2]:text-[1.625rem] [&>h3]:text-xl md:[&>h3]:text-[1.3125rem] [&>h4]:text-lg [&>h5]:text-lg [&>h6]:text-base;
     @apply [&>h1,&>h2,&>h3,&>h4,&>h5,&>h6]:font-bold [&>h1,&>h2,&>h3,&>h4,&>h5,&>h6]:tracking-tight [&>h1,&>h2,&>h3,&>h4,&>h5,&>h6]:scroll-mt-14;
     @apply [&>h1]:mt-16 [&>h1]:mb-5 [&>h2]:mt-16 [&>h2]:mb-5 [&>h3,&>h4,&>h5,&>h6]:mt-10 [&>h3,&>h4,&>h5,&>h6]:mb-4;
-    @apply [&>p]:text-pretty [&>p]:leading-[1.8] [&>p]:mb-5;
+    @apply [&>p]:text-pretty [&>p]:leading-[1.8] [&>p]:mb-5 [&_li>p]:leading-[1.8] [&_li>p]:mb-3 [&_li>p:last-child]:mb-0 [&_blockquote>p]:leading-[1.8] [&_blockquote>p]:mb-2 [&_blockquote>p:last-child]:mb-0;
     @apply [&>a]:mr-0.5 [&>a]:ml-1 [&>a]:transition-all [&>a]:duration-500 [&>a]:ease-in-out;
     @apply [&_a]:underline [&_a]:underline-offset-4 [&_a]:transition-all [&_a]:duration-300 [&_a]:ease-in-out [&_a]:hover:translate-y-[-1px] [&_a]:hover:text-foreground/70 [&_a[href^="http"]]:after:content-['↗'] [&_a[href^="http"]]:after:ml-1 [&_a[href^="http"]]:after:inline-block [&_a[href^="http"]]:after:text-xs [&_a[href^="http"]]:after:opacity-70 [&_a[href^="http"]:hover]:after:opacity-100;
-    @apply [&>blockquote]:border-l-4 [&>blockquote]:border-gray-300 [&>blockquote]:pl-5 [&>blockquote]:italic [&>blockquote]:text-foreground/80 [&>blockquote]:my-7 [&>blockquote]:leading-[1.8];
-    @apply [&>strong]:font-semibold;
+    @apply [&_blockquote]:border-l-4 [&_blockquote]:border-gray-300 [&_blockquote]:pl-5 [&_blockquote]:italic [&_blockquote]:text-foreground/80 [&_blockquote]:my-5 [&_blockquote]:leading-[1.8];
+    @apply [&_strong]:font-semibold;
     @apply [&>code]:text-[0.875em] [&>code]:font-mono [&>code]:bg-gray-100 [&>code]:px-1.5 [&>code]:py-0.5 [&>code]:rounded;
-    @apply [&>pre]:bg-gray-900 [&>pre]:text-gray-50 [&>pre]:p-4 [&>pre]:rounded-lg [&>pre]:my-7 [&>pre]:overflow-x-auto [&>pre]:max-w-full [&>pre>code]:bg-transparent [&>pre>code]:p-0 [&>pre>code]:whitespace-pre;
+    @apply [&_pre]:bg-gray-900 [&_pre]:text-gray-50 [&_pre]:p-4 [&_pre]:rounded-lg [&_pre]:my-6 [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_pre>code]:bg-transparent [&_pre>code]:p-0 [&_pre>code]:whitespace-pre;
     @apply [&>img]:rounded-lg [&>img]:shadow-md [&>img]:my-6;
     @apply [&_p>img]:rounded-lg [&_p>img]:shadow-md [&_p>img]:my-2;
     @apply [&>figure.notion-figure]:my-6 [&>figure.notion-figure>img]:rounded-lg [&>figure.notion-figure>img]:shadow-md [&>figure.notion-figure>video]:rounded-lg [&>figure.notion-figure>video]:shadow-md [&>figure.notion-figure>video]:w-full;
     @apply [&>figure.notion-figure>figcaption]:mt-3 [&>figure.notion-figure>figcaption]:text-sm [&>figure.notion-figure>figcaption]:text-foreground/60 [&>figure.notion-figure>figcaption]:leading-relaxed;
-    @apply [&>ul]:list-disc [&>ul]:pl-6 [&>ul]:mb-5 [&>ol]:list-decimal [&>ol]:pl-6 [&>ol]:mb-5 [&>ul>li]:mb-2.5 [&>ul>li]:marker:text-gray-500 [&>ul>li]:leading-[1.8] [&>ol>li]:mb-2.5 [&>ol>li]:marker:text-gray-500 [&>ol>li]:leading-[1.8];
+    @apply [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-5 [&_ul_ul]:list-[circle] [&_ul_ul]:mt-2 [&_ul_ul]:mb-2 [&_ol_ul]:list-[circle] [&_ol_ul]:mt-2 [&_ol_ul]:mb-2 [&_ul>li]:mb-2.5 [&_ul>li]:marker:text-gray-500 [&_ul>li]:leading-[1.8] [&_ol>li]:mb-2.5 [&_ol>li]:marker:text-gray-500 [&_ol>li]:leading-[1.8];
     @apply [&>hr]:my-8 [&>hr]:border-gray-200;
     @apply [&>table]:w-full [&>table]:my-7 [&>table]:text-base [&>table>thead>tr>th]:border [&>table>thead>tr>th]:border-gray-300 [&>table>thead>tr>th]:p-2 [&>table>thead>tr>th]:bg-gray-100 [&>table>tbody>tr>td]:border [&>table>tbody>tr>td]:border-gray-300 [&>table>tbody>tr>td]:p-2;
   }
