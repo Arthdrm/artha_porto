@@ -1,92 +1,10 @@
 ---
 import { Image } from "astro:assets";
 import { type CollectionEntry, getCollection, render } from "astro:content";
+import { Calendar } from "@lucide/astro";
+import siteConfig from "@/config/site.json";
 import Layout from "@/layouts/layout-principal.astro";
 import { getAbsoluteUrl } from "@/lib/utils";
-
-const DURATION_REGEX = /(\d+)\s*(week|month|day)s?/i;
-const GITHUB_REGEX = /https:\/\/github\.com\/\S+/;
-
-// Helper functions to extract information from content
-function _extractTechStack(content: string): string[] {
-  const techKeywords = [
-    "React",
-    "Next.js",
-    "Vue",
-    "Angular",
-    "Svelte",
-    "Astro",
-    "TypeScript",
-    "JavaScript",
-    "Python",
-    "Node.js",
-    "Express",
-    "Supabase",
-    "Firebase",
-    "PostgreSQL",
-    "MongoDB",
-    "MySQL",
-    "Tailwind CSS",
-    "CSS",
-    "HTML",
-    "GraphQL",
-    "REST API",
-    "AWS",
-    "Vercel",
-    "Netlify",
-    "Docker",
-    "Git",
-    "OpenAI",
-    "Clerk",
-    "Stripe",
-    "Prisma",
-    "tRPC",
-  ];
-
-  const foundTech = techKeywords.filter((tech) =>
-    content.toLowerCase().includes(tech.toLowerCase())
-  );
-
-  return foundTech.slice(0, 8); // Limit to 8 most relevant
-}
-
-function _extractDuration(content: string): string | null {
-  const match = content.match(DURATION_REGEX);
-  if (match) {
-    return `${match[1]} ${match[2]}${match[1] === "1" ? "" : "s"}`;
-  }
-  return null;
-}
-
-function _extractRole(content: string): string | null {
-  const roleKeywords = [
-    "full-stack developer",
-    "frontend developer",
-    "backend developer",
-    "lead developer",
-    "senior developer",
-    "junior developer",
-    "software engineer",
-    "web developer",
-    "mobile developer",
-    "architect",
-    "consultant",
-    "freelancer",
-  ];
-
-  const lowerContent = content.toLowerCase();
-  for (const role of roleKeywords) {
-    if (lowerContent.includes(role)) {
-      return role.charAt(0).toUpperCase() + role.slice(1);
-    }
-  }
-  return null;
-}
-
-function extractGitHubLink(content: string): string | null {
-  const match = content.match(GITHUB_REGEX);
-  return match ? match[0] : null;
-}
 
 export async function getStaticPaths() {
   const projects = await getCollection("projects");
@@ -101,32 +19,21 @@ interface Props {
 }
 
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 const project = entry.data;
-
-import siteConfig from "@/config/site.json";
-
 const { company } = siteConfig;
 
-import {
-  Award,
-  Calendar,
-  Code,
-  ExternalLink,
-  ExternalLink as ExternalLinkIcon,
-  Github,
-  Globe,
-  Target,
-  X,
-} from "@lucide/astro";
-import { Button } from "@/components/ui/button";
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 
-// Extract content text for analysis
-const contentText = entry.body || "";
-const githubLink = extractGitHubLink(contentText);
+const formattedDate = project.date.toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+});
 ---
 
 <Layout
+  variant="article"
   title={`${project.name} Case Study | ${company.name}`}
   description={project.description}
   keywords={project.tags?.join(", ") || "web development, case study, project"}
@@ -140,176 +47,234 @@ const githubLink = extractGitHubLink(contentText);
   tags={project.tags || []}
   twitterCard="summary_large_image"
 >
-  <Fragment slot="left-content">
-    <div class="project-sidebar lg:sticky lg:top-4 space-y-8">
-      <!-- Back Navigation -->
-      <div class="flex items-center gap-2">
-        <a
-          href="/"
-          class="text-sm text-foreground/70 hover:text-foreground transition-colors"
-        >
-          ← Back to projects
-        </a>
-      </div>
+  <!-- Back Navigation -->
+  <div class="mb-8">
+    <a
+      href="/"
+      class="inline-flex items-center gap-1.5 text-sm text-foreground/60 hover:text-foreground transition-colors"
+    >
+      ← Back to projects
+    </a>
+  </div>
 
-      <!-- Project Header -->
-      <div class="flex flex-row gap-2 items-center">
-        <a href="/" class="w-8 h-8">
-          <Image
-            src={company.logo}
-            alt={company.name}
-            width="32"
-            height="32"
-            class="rounded-full object-cover w-full h-full"
-            loading="eager"
-            decoding="sync"
-            fetchpriority="high"
-          />
-        </a>
-        <X />
-        <div class="w-8 h-8">
-          <Image
-            src={project.logo.image}
-            alt={project.name}
-            width="32"
-            height="32"
-            class="rounded-full object-cover w-full h-full"
-            loading="eager"
-            decoding="sync"
-            fetchpriority="high"
-          />
-        </div>
-      </div>
-
-      <!-- Project Title & Description -->
-      <div class="flex flex-col gap-3">
-        <h1 class="text-balance font-semibold text-2xl">
-          {project.name}
-        </h1>
-        <p class="text-sm text-foreground/70 leading-relaxed">
-          {project.description}
-        </p>
-      </div>
-
-      <!-- Project Links -->
-      {project.caseStudy.links && (
-          <div class="flex flex-row gap-2">
-            {project.caseStudy.links.map(
-              (link: { url: string; text: string }, index: number) => (
-                <a href={link.url} target="_blank" rel="noopener noreferrer">
-                  <Button variant={index === 0 ? "default" : "outline"}>
-                    {link.text}
-                  </Button>
-                </a>
-              )
-            )}
-          </div>
-        )}
-      <!-- Challenge & Solution -->
-      <div class="space-y-4">
-        <div class="space-y-2">
-          <h3 class="text-sm font-semibold">Challenge</h3>
-          <p class="text-sm text-foreground/70 leading-relaxed">
-            {project.caseStudy.challenge}
-          </p>
-        </div>
-
-        <div class="space-y-2">
-          <h3 class="text-sm font-semibold">Solution</h3>
-          <p class="text-sm text-foreground/70 leading-relaxed">
-            {project.caseStudy.solution}
-          </p>
-        </div>
-      </div>
-
-      <!-- GitHub Link (if available) -->
-      {githubLink && (
-          <div class="space-y-3">
-            <h3 class="section-title">
-              <Github class="w-4 h-4" />
-              Source Code
-            </h3>
-            <a href={githubLink} target="_blank" rel="noopener noreferrer">
-              <Button variant="outline" className="w-full">
-                View on GitHub
-              </Button>
-            </a>
-          </div>
-        )}
+  <!-- Article Header -->
+  <header class="mb-8">
+    <h1 class="font-display text-3xl sm:text-4xl md:text-[2.625rem] font-bold tracking-tight leading-[1.15] text-foreground text-balance mb-4">
+      {project.name}
+    </h1>
+    <div class="flex items-center gap-2 text-sm text-foreground/60">
+      <Calendar class="w-4 h-4 shrink-0" />
+      <time datetime={project.date.toISOString()}>
+        Published on {formattedDate}
+      </time>
     </div>
-  </Fragment>
+  </header>
 
-  <Fragment slot="right-content">
-    <Image
-      src={project.cover}
-      alt={project.coverAlt}
-      width="1200"
-      height="675"
-      class="w-full aspect-video object-cover rounded-xl mb-12"
-      transition:name={`project-${entry.id}`}
-      loading="eager"
-      decoding="sync"
-      fetchpriority="high"
-    />
-    <div class="grid gap-12 min-w-0">
-      <article class="prose-custom min-w-0">
-        <Content />
-      </article>
+  <!-- Cover Image -->
+  <Image
+    src={project.cover}
+    alt={project.coverAlt}
+    width="1200"
+    height="675"
+    class="w-full aspect-video object-cover rounded-xl mb-10"
+    transition:name={`project-${entry.id}`}
+    loading="eager"
+    decoding="sync"
+    fetchpriority="high"
+  />
 
-      <!-- Project Links Footer -->
-      <div class="border-t border-border py-12">
-        <h2 class="text-xl font-semibold mb-6">More Projects</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {(await getCollection("projects"))
-              .filter((p) => p.id !== entry.id)
-              .sort(
-                (a, b) =>
-                  new Date(b.data.date).getTime() -
-                  new Date(a.data.date).getTime()
-              )
-              .slice(0, 3)
-              .map((project) => (
-                <a
-                  href={`/projects/${project.id}`}
-                  class="block rounded-lg overflow-hidden hover:opacity-95 transition-opacity"
-                >
-                  <div class="aspect-[16/10] relative">
+  <!-- Table of Contents -->
+  {tocHeadings.length > 0 && (
+    <nav aria-label="Table of Contents" class="mb-10 pb-8 border-b border-border">
+      <h2 class="text-sm font-medium text-foreground/60 mb-3">
+        Table of Contents
+      </h2>
+      <ul class="space-y-1.5 text-[0.95rem]">
+        {tocHeadings.map((heading) => (
+          <li class={heading.depth === 3 ? "pl-5" : ""}>
+            <a
+              href={`#${heading.slug}`}
+              class="inline-flex items-baseline gap-2 text-foreground/75 hover:text-foreground underline underline-offset-4 decoration-foreground/30 hover:decoration-foreground transition-colors"
+            >
+              <span aria-hidden="true" class="text-foreground/40 text-xs select-none">↳</span>
+              <span>{heading.text}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+
+  <!-- Dynamic Side Table of Contents (Desktop) -->
+  {tocHeadings.length > 0 && (
+    <nav
+      aria-label="Section navigation"
+      data-side-toc
+      class="hidden xl:block fixed left-4 2xl:left-8 top-1/2 -translate-y-1/2 w-48 2xl:w-56 max-h-[70vh] overflow-y-auto z-10"
+    >
+      <p class="text-[11px] font-semibold uppercase tracking-wider text-foreground/40 mb-3">
+        On this page
+      </p>
+      <ul class="space-y-2 text-xs leading-snug">
+        {tocHeadings.map((heading) => (
+          <li class={heading.depth === 3 ? "pl-3" : ""}>
+            <a
+              href={`#${heading.slug}`}
+              data-toc-link={heading.slug}
+              class="block font-normal text-foreground/35 hover:text-foreground/75 transition-colors duration-200"
+            >
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+
+  <!-- Article Content -->
+  <article class="prose-custom min-w-0">
+    <Content />
+  </article>
+
+  <!-- More Projects -->
+  <div class="border-t border-border pt-12 mt-16">
+    <h2 class="text-xl font-semibold mb-6">More Projects</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {(await getCollection("projects"))
+          .filter((p) => p.id !== entry.id)
+          .sort(
+            (a, b) =>
+              new Date(b.data.date).getTime() -
+              new Date(a.data.date).getTime()
+          )
+          .slice(0, 3)
+          .map((otherProject) => (
+            <a
+              href={`/projects/${otherProject.id}`}
+              class="block rounded-lg overflow-hidden hover:opacity-95 transition-opacity"
+            >
+              <div class="aspect-[16/10] relative">
+                <Image
+                  src={otherProject.data.cover}
+                  alt={otherProject.data.coverAlt}
+                  width="400"
+                  height="250"
+                  class="w-full h-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div class="absolute bottom-3 left-3 items-center gap-1.5 flex text-foreground opacity-0 hover:opacity-100 transition-opacity">
+                  <div class="shrink-0">
                     <Image
-                      src={project.data.cover}
-                      alt={project.data.coverAlt}
-                      width="400"
-                      height="250"
-                      class="w-full h-full object-cover"
+                      src={otherProject.data.logo.image}
+                      width="24"
+                      height="24"
+                      alt={`${otherProject.data.name} logo`}
                       loading="lazy"
                       decoding="async"
+                      class="w-5 h-5 rounded-full object-cover"
+                      onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden')"
                     />
-                    <div class="absolute bottom-3 left-3 items-center gap-1.5 flex text-foreground opacity-0 hover:opacity-100 transition-opacity">
-                      <div class="shrink-0">
-                        <Image
-                          src={project.data.logo.image}
-                          width="24"
-                          height="24"
-                          alt={`${project.data.name} logo`}
-                          loading="lazy"
-                          decoding="async"
-                          class="w-5 h-5 rounded-full object-cover"
-                          onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden')"
-                        />
-                        <div
-                          class={`w-5 h-5 ${project.data.logo.fallback.bgColor} rounded-full hidden items-center justify-center text-white text-xs`}
-                        >
-                          {project.data.logo.fallback.text}
-                        </div>
-                      </div>
-                      <div class="text-xs font-semibold mix-blend-difference text-white drop-shadow-lg">
-                        {project.data.name}
-                      </div>
+                    <div
+                      class={`w-5 h-5 ${otherProject.data.logo.fallback.bgColor} rounded-full hidden items-center justify-center text-white text-xs`}
+                    >
+                      {otherProject.data.logo.fallback.text}
                     </div>
                   </div>
-                </a>
-              ))}
-        </div>
-      </div>
+                  <div class="text-xs font-semibold mix-blend-difference text-white drop-shadow-lg">
+                    {otherProject.data.name}
+                  </div>
+                </div>
+              </div>
+            </a>
+          ))}
     </div>
-  </Fragment>
+  </div>
 </Layout>
+
+<script>
+  let cleanupToc: (() => void) | undefined;
+
+  function initSideToc() {
+    cleanupToc?.();
+
+    const tocNav = document.querySelector("[data-side-toc]");
+    const article = document.querySelector("article.prose-custom");
+    if (!tocNav || !article) return;
+
+    const links = Array.from(
+      tocNav.querySelectorAll<HTMLAnchorElement>("[data-toc-link]")
+    );
+    const headings = Array.from(
+      article.querySelectorAll<HTMLElement>("h2[id], h3[id]")
+    );
+    if (links.length === 0 || headings.length === 0) return;
+
+    const linkById = new Map<string, HTMLAnchorElement>();
+    for (const link of links) {
+      const id = link.dataset.tocLink;
+      if (id) linkById.set(id, link);
+    }
+
+    let activeId = "";
+    let ticking = false;
+
+    const setActive = (id: string) => {
+      if (id === activeId) return;
+      activeId = id;
+      for (const link of links) {
+        const isActive = link.dataset.tocLink === id;
+        link.classList.toggle("font-semibold", isActive);
+        link.classList.toggle("text-foreground", isActive);
+        link.classList.toggle("font-normal", !isActive);
+        link.classList.toggle("text-foreground/35", !isActive);
+      }
+    };
+
+    const updateActiveHeading = () => {
+      ticking = false;
+      const offset = 140;
+      let currentId = headings[0]?.id ?? "";
+
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top <= offset) {
+          currentId = heading.id;
+        } else {
+          break;
+        }
+      }
+
+      // If scrolled near the very bottom of the page, highlight the last heading
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 40;
+      if (atBottom && headings.length > 0) {
+        currentId = headings[headings.length - 1].id;
+      }
+
+      if (currentId && linkById.has(currentId)) {
+        setActive(currentId);
+      }
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateActiveHeading);
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    updateActiveHeading();
+
+    cleanupToc = () => {
+      window.removeEventListener("scroll", onScroll);
+    };
+  }
+
+  document.addEventListener("astro:page-load", initSideToc);
+  document.addEventListener("astro:before-swap", () => {
+    cleanupToc?.();
+    cleanupToc = undefined;
+  });
+</script>

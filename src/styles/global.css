@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Geist:wght@100;200;300;400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@100;200;300;400;500;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -68,7 +68,7 @@ pre.astro-code::-webkit-scrollbar-thumb {
 }
 
 :root {
-  --background: oklch(0.9911 0 0);
+  --background: #FBF7F0;
   --foreground: oklch(0.2046 0 0);
   --card: oklch(0.9911 0 0);
   --card-foreground: oklch(0.2046 0 0);
@@ -236,24 +236,29 @@ pre.astro-code::-webkit-scrollbar-thumb {
 }
 
 @layer components {
+  .font-display {
+    font-family: "Space Grotesk", var(--font-sans);
+  }
+
   .prose-custom {
-    @apply max-w-none;
-    @apply [&>h1]:text-2xl [&>h2]:text-xl [&>h3]:text-lg [&>h4]:text-lg [&>h5]:text-lg [&>h6]:text-base;
-    @apply [&>h1,&>h2,&>h3,&>h4,&>h5,&>h6]:font-bold [&>h1,&>h2,&>h3,&>h4,&>h5,&>h6]:tracking-tight;
-    @apply [&>h1,&>h2,&>h3,&>h4,&>h5,&>h6]:mt-8 [&>h1,&>h2,&>h3,&>h4,&>h5,&>h6]:mb-4;
-    @apply [&>p]:text-pretty [&>p]:leading-relaxed [&>p]:mb-6 [&>p]:text-sm;
+    @apply max-w-none font-normal tracking-normal text-[1.0625rem] leading-[1.8];
+    @apply [&>h1]:text-3xl md:[&>h1]:text-[2rem] [&>h2]:text-2xl md:[&>h2]:text-[1.625rem] [&>h3]:text-xl md:[&>h3]:text-[1.3125rem] [&>h4]:text-lg [&>h5]:text-lg [&>h6]:text-base;
+    @apply [&>h1,&>h2,&>h3,&>h4,&>h5,&>h6]:font-bold [&>h1,&>h2,&>h3,&>h4,&>h5,&>h6]:tracking-tight [&>h1,&>h2,&>h3,&>h4,&>h5,&>h6]:scroll-mt-14;
+    @apply [&>h1]:mt-16 [&>h1]:mb-5 [&>h2]:mt-16 [&>h2]:mb-5 [&>h3,&>h4,&>h5,&>h6]:mt-10 [&>h3,&>h4,&>h5,&>h6]:mb-4;
+    @apply [&>p]:text-pretty [&>p]:leading-[1.8] [&>p]:mb-5;
     @apply [&>a]:mr-0.5 [&>a]:ml-1 [&>a]:transition-all [&>a]:duration-500 [&>a]:ease-in-out;
-    @apply [&_a]:underline [&_a]:transition-all [&_a]:duration-300 [&_a]:ease-in-out [&_a]:hover:translate-y-[-1px] [&_a]:hover:text-foreground/70 [&_a[href^="http"]]:after:content-['↗'] [&_a[href^="http"]]:after:ml-1 [&_a[href^="http"]]:after:inline-block [&_a[href^="http"]]:after:text-xs [&_a[href^="http"]]:after:opacity-70 [&_a[href^="http"]:hover]:after:opacity-100;
-    @apply [&>blockquote]:border-l-4 [&>blockquote]:border-gray-300 [&>blockquote]:pl-4 [&>blockquote]:italic [&>blockquote]:text-gray-700 [&>blockquote]:my-6;
+    @apply [&_a]:underline [&_a]:underline-offset-4 [&_a]:transition-all [&_a]:duration-300 [&_a]:ease-in-out [&_a]:hover:translate-y-[-1px] [&_a]:hover:text-foreground/70 [&_a[href^="http"]]:after:content-['↗'] [&_a[href^="http"]]:after:ml-1 [&_a[href^="http"]]:after:inline-block [&_a[href^="http"]]:after:text-xs [&_a[href^="http"]]:after:opacity-70 [&_a[href^="http"]:hover]:after:opacity-100;
+    @apply [&>blockquote]:border-l-4 [&>blockquote]:border-gray-300 [&>blockquote]:pl-5 [&>blockquote]:italic [&>blockquote]:text-foreground/80 [&>blockquote]:my-7 [&>blockquote]:leading-[1.8];
     @apply [&>strong]:font-semibold;
-    @apply [&>code]:text-sm [&>code]:font-mono [&>code]:bg-gray-100 [&>code]:px-1.5 [&>code]:py-0.5 [&>code]:rounded;
-    @apply [&>pre]:bg-gray-900 [&>pre]:text-gray-50 [&>pre]:p-4 [&>pre]:rounded-lg [&>pre]:my-6 [&>pre]:overflow-x-auto [&>pre]:max-w-full [&>pre>code]:bg-transparent [&>pre>code]:p-0 [&>pre>code]:whitespace-pre;
-    @apply [&>img]:rounded-lg [&>img]:shadow-md [&>img]:my-8;
-    @apply [&>figure.notion-figure]:my-8 [&>figure.notion-figure>img]:rounded-lg [&>figure.notion-figure>img]:shadow-md;
-    @apply [&>figure.notion-figure>figcaption]:mt-2.5 [&>figure.notion-figure>figcaption]:text-xs [&>figure.notion-figure>figcaption]:text-foreground/60 [&>figure.notion-figure>figcaption]:leading-relaxed;
-    @apply [&>ul]:list-disc [&>ul]:pl-6 [&>ul]:mb-6 [&>ol]:list-decimal [&>ol]:pl-6 [&>ol]:mb-6 [&>ul>li]:mb-2 [&>ul>li]:marker:text-gray-500 [&>ul>li]:text-sm [&>ol>li]:mb-2 [&>ol>li]:marker:text-gray-500 [&>ol>li]:text-sm;
+    @apply [&>code]:text-[0.875em] [&>code]:font-mono [&>code]:bg-gray-100 [&>code]:px-1.5 [&>code]:py-0.5 [&>code]:rounded;
+    @apply [&>pre]:bg-gray-900 [&>pre]:text-gray-50 [&>pre]:p-4 [&>pre]:rounded-lg [&>pre]:my-7 [&>pre]:overflow-x-auto [&>pre]:max-w-full [&>pre>code]:bg-transparent [&>pre>code]:p-0 [&>pre>code]:whitespace-pre;
+    @apply [&>img]:rounded-lg [&>img]:shadow-md [&>img]:my-6;
+    @apply [&_p>img]:rounded-lg [&_p>img]:shadow-md [&_p>img]:my-2;
+    @apply [&>figure.notion-figure]:my-6 [&>figure.notion-figure>img]:rounded-lg [&>figure.notion-figure>img]:shadow-md [&>figure.notion-figure>video]:rounded-lg [&>figure.notion-figure>video]:shadow-md [&>figure.notion-figure>video]:w-full;
+    @apply [&>figure.notion-figure>figcaption]:mt-3 [&>figure.notion-figure>figcaption]:text-sm [&>figure.notion-figure>figcaption]:text-foreground/60 [&>figure.notion-figure>figcaption]:leading-relaxed;
+    @apply [&>ul]:list-disc [&>ul]:pl-6 [&>ul]:mb-5 [&>ol]:list-decimal [&>ol]:pl-6 [&>ol]:mb-5 [&>ul>li]:mb-2.5 [&>ul>li]:marker:text-gray-500 [&>ul>li]:leading-[1.8] [&>ol>li]:mb-2.5 [&>ol>li]:marker:text-gray-500 [&>ol>li]:leading-[1.8];
     @apply [&>hr]:my-8 [&>hr]:border-gray-200;
-    @apply [&>table]:w-full [&>table]:my-6 [&>table>thead>tr>th]:border [&>table>thead>tr>th]:border-gray-300 [&>table>thead>tr>th]:p-2 [&>table>thead>tr>th]:bg-gray-100 [&>table>tbody>tr>td]:border [&>table>tbody>tr>td]:border-gray-300 [&>table>tbody>tr>td]:p-2;
+    @apply [&>table]:w-full [&>table]:my-7 [&>table]:text-base [&>table>thead>tr>th]:border [&>table>thead>tr>th]:border-gray-300 [&>table>thead>tr>th]:p-2 [&>table>thead>tr>th]:bg-gray-100 [&>table>tbody>tr>td]:border [&>table>tbody>tr>td]:border-gray-300 [&>table>tbody>tr>td]:p-2;
   }
 
   /* Project sidebar enhancements */
@@ -320,6 +325,9 @@ pre.astro-code::-webkit-scrollbar-thumb {
   }
   * {
     @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
   }
   body {
     overflow-x: hidden; /* Prevent horizontal scroll on body */

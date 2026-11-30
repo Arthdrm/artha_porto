@@ -90,6 +90,7 @@ function transformChildren(children) {
 }
 
 export default function rehypeNotionCaptions() {
+  // Returns a callback
   return (tree) => {
     transformChildren(tree.children);
   };

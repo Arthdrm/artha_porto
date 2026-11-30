@@ -44,14 +44,14 @@ const {
   section,
   tags = [],
   twitterCard = "summary_large_image",
-  twitterCreator = "@educlopez",
-  twitterSite = "@educlopez",
+  twitterCreator = "",
+  twitterSite = "",
   noindex = false,
   nofollow = false,
   canonical,
   ogLocale = "en_US",
   ogSiteName = siteConfig.company.name,
-  themeColor = "#ffffff",
+  themeColor = "#FBF7F0",
   colorScheme = "light dark",
   viewport = "width=device-width, initial-scale=1",
   robots,
@@ -97,8 +97,10 @@ const twitterTags = [
   { content: title, name: "twitter:title" },
   { content: description, name: "twitter:description" },
   { content: image, name: "twitter:image" },
-  { content: twitterCreator, name: "twitter:creator" },
-  { content: twitterSite, name: "twitter:site" },
+  ...(twitterCreator
+    ? [{ content: twitterCreator, name: "twitter:creator" }]
+    : []),
+  ...(twitterSite ? [{ content: twitterSite, name: "twitter:site" }] : []),
 ];
 ---
 
@@ -188,12 +190,8 @@ const twitterTags = [
       siteConfig.contact.dribbble,
       siteConfig.contact.figma,
     ].filter(Boolean),
-    jobTitle: "UI Designer & Frontend Developer",
-    worksFor: {
-      "@type": "Organization",
-      name: "Freelance",
-    },
+    jobTitle: siteConfig.company.description,
     knowsAbout: siteConfig.company.specialties,
-    knowsLanguage: ["English", "Spanish"],
+    knowsLanguage: ["English", "Indonesian"],
   })}
 />

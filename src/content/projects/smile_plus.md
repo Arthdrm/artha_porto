@@ -1,13 +1,13 @@
 ---
 name: "SMILE+: Building an End-to-End Data Pipeline for Automated Financial Reporting"
 description: "An end-to-end data infrastructure that seamlessly integrate raw reports into operational Data Studio dashboards."
-date: 2026-05-01
+date: 2026-11-30
 cover: "./images/smile_plus.png"
-coverAlt: "Polaris portfolio template showcase"
+coverAlt: "SMILE+ end-to-end financial reporting data pipeline showcase"
 logo:
   image: "./images/smile_plus_logo.png"
   fallback:
-    text: "P"
+    text: "S"
     bgColor: "bg-indigo-500"
 
 caseStudy:
@@ -15,16 +15,10 @@ caseStudy:
   solution: "I built SMILE+, a zero-budget ELT pipeline pairing a local Streamlit PDF-parsing app with a BigQuery/Dataform warehouse and cached Data Studio dashboards."
   results:
     - ""
-  links:
-    - text: "View Template"
-      url: "https://polaris-six-rust.vercel.app"
-    - text: "GitHub Repository"
-      url: "https://github.com/educlopez/polaris"
 ---
 
 ## Overview
 
----
 
 > A somewhat technical, somewhat personal recollection of what I built during my 6-month internship 😃
 >
@@ -41,9 +35,9 @@ SMILE+ is an end-to-end data pipeline that I built during my internship at BPJS 
 
 The whole orchestration of data transformation (SQL transform) is handled by Dataform (GCP’s dbt).
 
+
 ## The Problems
 
----
 
 What were the problems?
 
@@ -68,7 +62,6 @@ Also, at the time, I was given zero budget. So, I had to perform aggressive opti
 
 ## Building the PDF Parsing Algorithms
 
----
 
 ![15.png](./images/smile_plus/15.png)
 
@@ -208,7 +201,7 @@ Overall Workflow For Developing The Parsing Algorithms
 
 ## Designing the Data Warehouse with BigQuery
 
----
+
 
 ![Freedesign (21).png](./images/smile_plus/Freedesign_(21).png)
 
@@ -271,7 +264,7 @@ Date Dimension Table
 
 ## Orchestrating Data Transformations With Dataform
 
----
+
 
 ![13.png](./images/smile_plus/13.png)
 
@@ -574,7 +567,7 @@ The reason why I set the workflow to run on demand rather than on a recurring sc
 
 ## Building the Ingestion Pipeline With Streamlit
 
----
+
 
 ![12.png](./images/smile_plus/12.png)
 
@@ -617,13 +610,16 @@ Personally, I would classify the entire pipeline as an ELT pipeline rather than 
 
 Finally, here’s a little demo of SMILE+ main features:
 
-[Demo Clip](./images/smile_plus/SMILE_Short_Showcase_(1).mp4)
-
-Demo Clip
+<figure class="notion-figure">
+  <video autoplay loop muted playsinline preload="metadata" aria-label="Demo Clip">
+    <source src="/videos/smile_plus_demo.mp4" type="video/mp4" />
+  </video>
+  <figcaption>Demo Clip</figcaption>
+</figure>
 
 ## Designing Dashboards With Data Studio (Looker Studio)
 
----
+
 
 ![11.png](./images/smile_plus/11.png)
 
@@ -659,11 +655,13 @@ With this approach, there was a problem with dashboards that display historical 
 
 ## Closing
 
----
+
 
 At the end, I also created a small user guide covering how to install the ingestion pipeline, how to update the data warehouse, how to trigger Dataform workflows, etc. I handed over both the SMILE+ app folder and the user guide as my final deliverables. 
 
-![image.png](./images/smile_plus/image%2014.png)
+![A Small User Guide](./images/smile_plus/image%2014.png)
+
+A Small User Guide
 
 I learned a lot from this experience, both technically and personally. I realized how heavily budget allocations affect technology choices and how crucial it is to handle and, more importantly, communicate trade-offs to stakeholders. 
 
