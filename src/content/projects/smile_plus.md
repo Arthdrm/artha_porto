@@ -26,7 +26,7 @@ caseStudy:
 
 ![Overall Architecture.jpeg](./images/smile_plus/Overall_Architecture.jpeg)
 
-SMILE+ is an end-to-end data pipeline that I built during my internship at BPJS Ketenagakerjaan Kanwil Banuspa (Bali, Nusa Tenggara, and Papua Regional Office). An upfront disclaimer, this project was more of a *case study* rather than a full-blown project. I named it SMILE+ because it was intended to be an extension of the company’s internal reporting system called SMILE. I mainly built this pipeline for the finance department, though there were other functionalities sprinkled here and there for other departments. The pipeline consists of 4 layers:
+SMILE+ is an end-to-end data pipeline that I built during my internship at BPJS Ketenagakerjaan Kanwil Banuspa (Bali, Nusa Tenggara, and Papua Regional Office). An upfront disclaimer, this project was more of a *case study* rather than a full-blown project. I named it SMILE+ which stands for **S**kipping **M**anual **I**ngestion and **L**agging **E**xcel (plus a proper data warehouse) as a reminder of the exact workflow bottleneck I was trying to solve. I mainly built this pipeline for the finance department, though there were other functionalities sprinkled here and there for other departments. The pipeline consists of 4 layers:
 
 - **Ingestion Layer** → A Streamlit-based application where users can upload PDF/XLS reports (unstructured data).
 - **Storage Layer** → BigQuery databases to store the parsed PDF data in a structured fashion (tabular data), alongside auxiliary/lookup data from the Excel files.
@@ -41,13 +41,13 @@ The whole orchestration of data transformation (SQL transform) is handled by Dat
 
 What were the problems?
 
-When I joined the organization, they already had working dashboards on Data Studio, but, for some reason, there was no dashboard for the finance department. It turned out, this happened because the data for the finance department wasn’t accessible from the company’s internal database (which was separate from SMILE).
+When I joined the organization, they already had working dashboards on Data Studio, but, for some reason, there was no dashboard for the finance department. It turned out, this happened because the data for the finance department wasn’t accessible from the company’s internal database.
 
-To get their data (specifically about budgets), the finance department has to rely on reports pulled from a system called SMILE. The thing is, the data pulled from this system is provided in PDF format. To extract the tables from these PDF reports, they had to rely on a (paid) tool called Able2Extract. Once the raw data was extracted, they used Excel to transform it into operational tables. 
+To get their data, the finance department has to rely on reports pulled from the company's internal reporting system. The thing is, the data pulled from this system is provided in PDF format. To extract the tables from these PDF reports, they had to rely on a (paid) tool called Able2Extract (prior to the development of the ingestion pipeline). Once the raw data was extracted, they used Excel to transform it into operational tables. 
 
 I noticed several problems with the existing procedure:
 
-- There was no validation mechanism in place to check whether the data extraction and data cleaning processes were handled correctly.
+- There was no validation mechanism in place to check whether the data extraction or data cleaning processes was handled correctly.
 - The process of cleaning up the data using Excel was very resource-intensive because a single report could contain hundreds of pages. So, it wasn’t uncommon for the office PC to lag when opening the XLS file.
 - The final output (cleaned XLS) wasn’t even “complete”. The contents of some columns were truncated due to inefficient Excel formulas, while other essential information simply went missing because it wasn’t not located in the table section of the report (e.g. it was located in the header, the footer, the title, etc.)
 
@@ -56,7 +56,7 @@ From this, I compiled 4 primary objectives that I had to accomplish:
 1. Design a parsing algorithm for each type of financial report.
 2. Create an accessible UI where non-technical users could easily run the parsing algorithms.
 3. Store the parsed data in a durable storage system.
-4. Develop dashboards from scratch in a BI tool and feed the data from the storage system into them.
+4. Develop dashboards for the finance department from scratch and feed the data from the storage system into them.
 
 Also, at the time, I was given zero budget. So, I had to perform aggressive optimizations to ensure the solution incurred little or no cost.
 
@@ -65,9 +65,9 @@ Also, at the time, I was given zero budget. So, I had to perform aggressive opti
 
 ![15.png](./images/smile_plus/15.png)
 
-Let’s start with the most essential component, the PDF parsing algorithms. I had to figure out how to extract the textual data embedded in these PDF reports, mainly from the table section into XLS/CSV files.
+Let’s start with the most essential component, the PDF parsing algorithms. I had to figure out how to extract the textual data embedded in these PDF reports, mainly from the table section into operational tables (Excel table)
 
-The tables on these PDF reports are formatted in a proprietary layout, with merged columns, multi-level headers, repeated content, mixed granularities and other anomalies that prevent them from being clean tables. Not only that, these tables also don’t contain all of the content; other important information may be found in the header, title, or the footer.
+The tables in these PDF reports are formatted in a proprietary layout, with merged columns, multi-level headers, repeated content, mixed granularities and other anomalies that prevent them from being clean tables. Not only that, these tables also don’t contain all of the content; other important information may be found in the header, title, or the footer.
 
 The bottom line is, it’s a mess.
 
@@ -181,7 +181,7 @@ At this stage, I would create a tiny function for each preprocessing procedure. 
 
 Table Transformation
 
-In most reports that I worked with, there’s a grand total row at the very end of the report (or at the very end of each section of the report). I would utilize this row as an anchor row to perform a sanity check. This procedure checks whether any important rows accidentally get skipped/deleted.
+In most reports that I worked with, there’s a grand total row at the very end of the report (or at the very end of each section of the report). I would utilize this row as an anchor row to perform a sanity check. This procedure checks whether any important rows accidentally get skipped/deleted the data cleaning process.
 
 ![The Grand Total/Aggregate Row](./images/smile_plus/Freedesign_(12).png)
 
@@ -225,9 +225,9 @@ The data warehouse consists of multiple stages/layers:
 - **Warehouse Layer** → This is where the actual data modeling is applied. This layer acts as the Single-Source of Truth (SSOT) in the entire architecture. Tables are arranged into fact and dimension tables.
 - **Marts Layer** → This layer contains pre-aggregated and denormalized tables. It serves as a consumption-ready interface that end-users (primarily BI tools) can access easily.
 
-When designing the architecture, I would usually start by sketching it them on draw.io. I would identify all the tables in each layer, and identify all the relevant fields of each table. For tables in the warehouse and marts layers, I also traced which tables each table originated from by manually mapping their dependency graphs.
+When designing the architecture, I would usually start by sketching it  on draw.io. I would identify all the tables in each layer, and all the relevant fields of each table. For tables in the warehouse and marts layers, I also traced the dependencies of each table by manually creating dependency graphs.
 
-At the staging layer, I created tables to match the final parsing result structures. Additionally, I created tables for lookup Excel files. Overall, there are two types of tables in the staging layer: report and lookup. Since these tables had no upstream dependencies, I could go ahead and define them using DDL inside BQ. Then, I populated these tables with at least 1 batch of data through Colab so that I could develop the subsequent data warehouse layers before the ingestion pipeline was fully developed.
+At the staging layer, I created tables to match the final parsing result structures. Additionally, I created tables for lookup Excel files. Overall, there are two types of tables in the staging layer: report and lookup. Since these tables had no upstream dependencies, I could go ahead and define them using DDL inside BQ. Then, I populated these tables with at least 1 batch of data through Colab so that I could develop the subsequent layers before the actual ingestion pipeline was fully developed.
 
 As of 2026, Google provides around 1 TiB of query processing per month under BigQuery’s free tier.
 
@@ -235,15 +235,15 @@ As of 2026, Google provides around 1 TiB of query processing per month under Big
 
 BigQuery’s Free Tier 
 
-To minimize the risk of incurring costs by exceeding the provided monthly quota, I put a hard cap on the `Query usage per day`  quota for BQ to about 33 GiB.
+To minimize the risk of incurring costs by exceeding the provided monthly quota, I put a hard cap on the `Query usage per day`  quota to about 33 GiB.
 
 ![BigQuery’s Query Usage Per Day Limit](./images/smile_plus/image%203.png)
 
 BigQuery’s Query Usage Per Day Limit
 
-Furthermore, to optimize query and scanning cost, all report-based staging tables are: 
+Furthermore, to optimize the query and scanning cost, all report-based staging tables are: 
 
-- Partitioned on a daily basis using a timestamp field called `ingestion_timestamp`, which records when a group of rows (a single parsed document) is loaded into BQ.
+- Partitioned at a daily granularity using a timestamp field called `ingestion_timestamp`, which records when a group of rows (a single parsed document) is loaded into BQ.
 - Clustered by the most frequently used categorical fields (e.g. `branch_code`, `branch_name`).
 
 I decided not to implement these measures on lookup-based staging tables since they are relatively small (< 100 rows). 
@@ -285,7 +285,7 @@ Then, what about SQLX? SQLX (SQL Extension) is a superset to SQL which provides 
 
 SQLX Execution Flow
 
-Unlike a typical SQL script, a SQLX script must first be compiled to SQL before it can be executed. At the compilation time, Dataform also generates the dependency tree (DAG) based on `ref()` functions found in the individual SQLX scripts. The same code will be compiled to the same SQL every time (idempotent).
+Unlike a typical SQL script, a SQLX script must first be compiled to SQL before it can be executed. At the compilation time, Dataform also generates a dependency tree (DAG) based on `ref()` functions found in the individual SQLX scripts. The same code will be compiled to the same SQL every time (idempotent).
 
 A single SQLX file is composed of **a config block and a SQL body**. In the config block, we can specify things like the table type, metadata, the target schema (target dataset), and assertions. The config block itself is optional, though. Thus, a plain SQL script (with no config block) is considered to be a valid SQLX (it only has to be saved to the `.SQLX` extension)
 
@@ -334,7 +334,7 @@ What are they?
     - **Tables and views** → Transformation logics.
     - **Assertions** → Data quality tests.
     - **Operations** → SQL operations that don’t necessarily create tables (e.g. granting access).
-    - **Declarations** → Declaration of raw/sources tables that weren’t created by Dataform but exist in BQ. Unless declared, downstream sqlx transformation can’t refer to these raw tables.
+    - **Declarations** → Declaration of raw/sources tables that aren't created directly by Dataform but exist in BQ. Unless declared, downstream sqlx transformations can’t refer to these raw tables.
 - `includes/` (The “how”)
     
     This folder contains JS files that helps the development of SQL pipelines to be more modular and efficient. 
@@ -400,10 +400,11 @@ During development, I created two types of dimension tables:
     ```
     
     <aside>
-    💡
-    
+
+
+    💡**Side-note:**
     Sentinel rows are subtitute rows that can be referenced by a fact table in the case of null/late arriving foreign keys. They enforce strict referential integrity (as a fallback value in coalesce) and make the loss of FKs analyzable. 
-    
+
     </aside>
     
 - **Incremental (Incremental Insert)** → Gets built from scratch on the first run (full scan), whereas only new rows are added/appended on subsequent runs. This pattern optimizes the number of rows scanned from the source table in each run. It’s typically used when the table depends on at least one report staging table (data originating from PDF reports), where categorical data accumulates over time (e.g., account information, budget types, etc.).
@@ -633,7 +634,7 @@ One thing that I’m particularly interested in discussing here is the data sour
 
 Extract Data Connector Bridging Data Warehouse and Dashboards
 
-What the Extract Data connector essentially does is create a static snapshot of an existing data source. We can check the auto-update option in the lower right to schedule an automatic snapshot refresh (daily, weekly, monthly). I specifically set the auto-update option to daily at 8:00 AM. With daily auto-updates in place, it essentially limits the number of scans/queries to once per day (unless users manually update the data sources). 
+What the Extract Data connector essentially does is create a static snapshot of an existing data source. We can also enable the auto-update option to schedule an automatic snapshot refresh (daily, weekly, monthly). I specifically set the auto-update option to daily at 8:00 AM. With daily auto-updates in place, it essentially limits the number of scans/queries to the original BQ tables to once per day (unless users manually update the data sources). 
 
 ![Configuring the Extract Data Connector](./images/smile_plus/Freedesign_(20).png)
 
@@ -657,7 +658,7 @@ With this approach, there was a problem with dashboards that display historical 
 
 
 
-At the end, I also created a small user guide covering how to install the ingestion pipeline, how to update the data warehouse, how to trigger Dataform workflows, etc. I handed over both the SMILE+ app folder and the user guide as my final deliverables. 
+At the end, I also created a small user guide covering how to install the ingestion pipeline, upload PDF reports to the data warehouse, trigger Dataform workflows, etc. I handed over both the SMILE+ app folder and the user guide as my final deliverables. 
 
 ![A Small User Guide](./images/smile_plus/image%2014.png)
 
