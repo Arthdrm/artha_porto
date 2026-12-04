@@ -17,7 +17,7 @@ const projects = defineCollection({
           .optional(),
         results: z.array(z.string()),
         solution: z.string(),
-      }),
+      }).optional(),
       cover: image(),
       coverAlt: z.string(),
       date: z.date(),

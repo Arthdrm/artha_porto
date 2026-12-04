@@ -23,7 +23,9 @@ const { Content, headings } = await render(entry);
 const project = entry.data;
 const { company } = siteConfig;
 
-const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const tocHeadings = headings.filter((h) => h.depth === 2);
+const tags = project.tags ?? [];
+const hasTags = tags.length > 0;
 
 const formattedDate = project.date.toLocaleDateString("en-US", {
   year: "numeric",
@@ -85,7 +87,10 @@ const formattedDate = project.date.toLocaleDateString("en-US", {
 
   <!-- Table of Contents -->
   {tocHeadings.length > 0 && (
-    <nav aria-label="Table of Contents" class="mb-10 pb-8 border-b border-border">
+    <nav
+      aria-label="Table of Contents"
+      class={hasTags ? "mb-8" : "mb-10 pb-8 border-b border-border"}
+    >
       <h2 class="text-sm font-medium text-foreground/60 mb-3">
         Table of Contents
       </h2>
@@ -105,12 +110,28 @@ const formattedDate = project.date.toLocaleDateString("en-US", {
     </nav>
   )}
 
+  <!-- Project Tags -->
+  {hasTags && (
+    <section aria-label="Project tags" class="mb-10">
+      <h2 class="text-sm font-medium text-foreground/60 mb-3">
+        Tags
+      </h2>
+      <ul class="flex flex-wrap gap-2">
+        {tags.map((tag) => (
+          <li class="px-2.5 py-1 text-xs font-medium rounded-full bg-foreground/[0.06] text-foreground/75 border border-border/60">
+            {tag}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
   <!-- Dynamic Side Table of Contents (Desktop) -->
   {tocHeadings.length > 0 && (
     <nav
       aria-label="Section navigation"
       data-side-toc
-      class="hidden xl:block fixed left-4 2xl:left-8 top-1/2 -translate-y-1/2 w-48 2xl:w-56 max-h-[70vh] overflow-y-auto z-10"
+      class="hidden xl:block fixed left-4 2xl:left-8 top-1/2 -translate-y-1/2 w-48 2xl:w-56 z-10"
     >
       <p class="text-[11px] font-semibold uppercase tracking-wider text-foreground/40 mb-3">
         On this page
@@ -136,8 +157,21 @@ const formattedDate = project.date.toLocaleDateString("en-US", {
     <Content />
   </article>
 
+  <!-- Decorative Section Separator -->
+  <div aria-hidden="true" class="flex justify-center mt-12">
+    <div class="w-80 sm:w-96 h-24 sm:h-28 overflow-hidden flex items-center justify-center">
+      <img
+        src="/figure8_minimal_ink_1796365458481.jpg"
+        alt=""
+        class="w-full h-auto opacity-40 mix-blend-multiply select-none pointer-events-none"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+  </div>
+
   <!-- More Projects -->
-  <div class="border-t border-border pt-12 mt-16">
+  <div class="pt-12 mt-16">
     <h2 class="text-xl font-semibold mb-6">More Projects</h2>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {(await getCollection("projects"))
@@ -206,7 +240,7 @@ const formattedDate = project.date.toLocaleDateString("en-US", {
       tocNav.querySelectorAll<HTMLAnchorElement>("[data-toc-link]")
     );
     const headings = Array.from(
-      article.querySelectorAll<HTMLElement>("h2[id], h3[id]")
+      article.querySelectorAll<HTMLElement>("h2[id]")
     );
     if (links.length === 0 || headings.length === 0) return;
 

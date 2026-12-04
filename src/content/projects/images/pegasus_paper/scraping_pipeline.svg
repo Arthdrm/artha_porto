@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 560" width="920" height="560" role="img" aria-labelledby="diagram-title diagram-desc">
+  <title id="diagram-title">Two-Stage Async Playwright Scraping Pipeline (JPNN.com, 2021–2023)</title>
+  <desc id="diagram-desc">Flowchart showing Stage 1 index URL scraping of 360,026 JPNN.com articles using asyncio.gather and Stage 2 batched article content scraping with Playwright Chromium, asyncio.Semaphore(7), retry backoff, and 20-second cooldowns.</desc>
+
+  <defs>
+    <style>
+      .sans { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Menlo, Consolas, monospace; }
+      .title { font-size: 18px; font-weight: 700; fill: #1F1D1A; }
+      .subtitle { font-size: 12.5px; font-weight: 400; fill: #665E54; }
+      .stage-label { font-size: 13.5px; font-weight: 700; fill: #1F1D1A; }
+      .badge-text { font-size: 10.5px; font-weight: 700; fill: #FBF7F0; letter-spacing: 0.06em; }
+      .card-title { font-size: 13px; font-weight: 700; fill: #1F1D1A; }
+      .card-body { font-size: 11.5px; font-weight: 400; fill: #554E45; }
+      .card-mono { font-size: 10.5px; font-weight: 600; fill: #2F4858; }
+      .card-mono-warm { font-size: 10.5px; font-weight: 600; fill: #7A4928; }
+      .out-title { font-size: 13px; font-weight: 700; fill: #1E3A2C; }
+      .out-stat { font-size: 11.5px; font-weight: 700; fill: #234234; }
+      .out-mono { font-size: 10.2px; font-weight: 600; fill: #2E5A44; }
+      .pill-title { font-size: 11.5px; font-weight: 700; fill: #7A5416; }
+      .pill-body { font-size: 11px; font-weight: 400; fill: #6B5326; }
+      .bridge-text { font-size: 11px; font-weight: 600; fill: #4A433B; }
+    </style>
+
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#5C554C" />
+    </marker>
+
+    <filter id="card-shadow" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#2C241B" flood-opacity="0.06" />
+    </filter>
+  </defs>
+
+  <!-- Canvas background -->
+  <rect x="1" y="1" width="918" height="558" rx="14" fill="#FBF7F0" stroke="#E5DEC9" stroke-width="1.5" />
+
+  <!-- Header -->
+  <text x="34" y="38" class="sans title">Two-Stage Async Playwright Scraping Pipeline</text>
+  <text x="34" y="58" class="sans subtitle">JPNN.com (Jan 2021 – Dec 2023) · Collecting titles, keyphrases, multi-page bodies, and human summaries</text>
+
+  <!-- ==================== STAGE 1 BAND ==================== -->
+  <rect x="36" y="76" width="852" height="174" rx="12" fill="#F4EFE6" stroke="#DFD7C8" stroke-width="1.25" />
+
+  <!-- Stage 1 header -->
+  <rect x="52" y="90" width="66" height="22" rx="5" fill="#2F4858" />
+  <text x="85" y="105" text-anchor="middle" class="sans badge-text">STAGE 1</text>
+  <text x="128" y="106" class="sans stage-label">Index URL Scraping</text>
+
+  <!-- Box 1A -->
+  <rect x="50" y="126" width="176" height="78" rx="9" fill="#FFFFFF" stroke="#D8D0C2" stroke-width="1.25" filter="url(#card-shadow)" />
+  <text x="138" y="149" text-anchor="middle" class="sans card-title">JPNN.com Index</text>
+  <text x="138" y="168" text-anchor="middle" class="sans card-body">Daily archive pages</text>
+  <text x="138" y="187" text-anchor="middle" class="mono card-mono">2021-01 .. 2023-12</text>
+
+  <!-- Arrow 1A -> 1B -->
+  <line x1="226" y1="165" x2="255" y2="165" stroke="#5C554C" stroke-width="1.6" marker-end="url(#arrow)" />
+
+  <!-- Box 1B -->
+  <rect x="258" y="126" width="186" height="78" rx="9" fill="#FFFFFF" stroke="#D8D0C2" stroke-width="1.25" filter="url(#card-shadow)" />
+  <text x="351" y="149" text-anchor="middle" class="sans card-title">Concurrent Monthly Pool</text>
+  <text x="351" y="168" text-anchor="middle" class="sans card-body">12 months scraped in parallel</text>
+  <text x="351" y="187" text-anchor="middle" class="mono card-mono">asyncio.gather()</text>
+
+  <!-- Arrow 1B -> 1C -->
+  <line x1="444" y1="165" x2="473" y2="165" stroke="#5C554C" stroke-width="1.6" marker-end="url(#arrow)" />
+
+  <!-- Box 1C -->
+  <rect x="476" y="126" width="186" height="78" rx="9" fill="#FFFFFF" stroke="#D8D0C2" stroke-width="1.25" filter="url(#card-shadow)" />
+  <text x="569" y="149" text-anchor="middle" class="sans card-title">Pagination Crawler</text>
+  <text x="569" y="168" text-anchor="middle" class="sans card-body">Follows "Next" links</text>
+  <text x="569" y="187" text-anchor="middle" class="mono card-mono">.pagination a</text>
+
+  <!-- Retry pill under Box 1C -->
+  <line x1="569" y1="204" x2="569" y2="215" stroke="#C89B54" stroke-width="1.25" stroke-dasharray="3 2.5" />
+  <rect x="486" y="215" width="166" height="23" rx="6" fill="#FFF9EC" stroke="#D8B372" stroke-width="1.1" stroke-dasharray="4 2.5" />
+  <text x="569" y="230.5" text-anchor="middle" class="sans pill-body">Retry on timeout · 2s sleep</text>
+
+  <!-- Arrow 1C -> 1D -->
+  <line x1="662" y1="165" x2="691" y2="165" stroke="#5C554C" stroke-width="1.6" marker-end="url(#arrow)" />
+
+  <!-- Box 1D (Output) -->
+  <rect x="694" y="126" width="176" height="78" rx="9" fill="#ECF3EE" stroke="#8EB09C" stroke-width="1.35" filter="url(#card-shadow)" />
+  <text x="782" y="149" text-anchor="middle" class="sans out-title">URL Index CSVs</text>
+  <text x="782" y="168" text-anchor="middle" class="mono out-mono">jppn_index_{year}.csv</text>
+  <text x="782" y="187" text-anchor="middle" class="sans out-stat">360,026 article URLs</text>
+
+  <!-- ==================== STAGE 2 BAND ==================== -->
+  <rect x="36" y="294" width="852" height="238" rx="12" fill="#F4EFE6" stroke="#DFD7C8" stroke-width="1.25" />
+
+  <!-- Stage 2 header -->
+  <rect x="52" y="308" width="66" height="22" rx="5" fill="#7A4928" />
+  <text x="85" y="323" text-anchor="middle" class="sans badge-text">STAGE 2</text>
+  <text x="128" y="324" class="sans stage-label">Individual Article Content Scraping</text>
+
+  <!-- ==================== STAGE 1 -> STAGE 2 CONNECTOR ==================== -->
+  <path d="M 782 204 L 782 272 L 18 272 L 18 391 L 47 391" fill="none" stroke="#5C554C" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+  <rect x="318" y="260" width="284" height="24" rx="12" fill="#FBF7F0" stroke="#D5CCBE" stroke-width="1.2" />
+  <text x="460" y="276" text-anchor="middle" class="sans bridge-text">360,026 URLs → sliced into 5,000-URL batches</text>
+
+  <!-- Box 2A -->
+  <rect x="50" y="344" width="176" height="94" rx="9" fill="#FFFFFF" stroke="#D8D0C2" stroke-width="1.25" filter="url(#card-shadow)" />
+  <text x="138" y="368" text-anchor="middle" class="sans card-title">Batch Scheduler</text>
+  <text x="138" y="388" text-anchor="middle" class="sans card-body">5,000 URLs per batch</text>
+  <text x="138" y="406" text-anchor="middle" class="sans card-body">Save CSV &amp; free RAM</text>
+  <text x="138" y="424" text-anchor="middle" class="mono card-mono-warm">20s cooldown</text>
+
+  <!-- Arrow 2A -> 2B -->
+  <line x1="226" y1="391" x2="255" y2="391" stroke="#5C554C" stroke-width="1.6" marker-end="url(#arrow)" />
+
+  <!-- Box 2B -->
+  <rect x="258" y="344" width="186" height="94" rx="9" fill="#FFFFFF" stroke="#D8D0C2" stroke-width="1.25" filter="url(#card-shadow)" />
+  <text x="351" y="368" text-anchor="middle" class="sans card-title">Concurrency Gate</text>
+  <text x="351" y="388" text-anchor="middle" class="sans card-body">Headless Playwright Chromium</text>
+  <text x="351" y="406" text-anchor="middle" class="mono card-mono-warm">asyncio.Semaphore(7)</text>
+  <text x="351" y="424" text-anchor="middle" class="sans card-body">Ryzen 7 5700X · 16 GB RAM</text>
+
+  <!-- Arrow 2B -> 2C -->
+  <line x1="444" y1="391" x2="473" y2="391" stroke="#5C554C" stroke-width="1.6" marker-end="url(#arrow)" />
+
+  <!-- Box 2C -->
+  <rect x="476" y="344" width="186" height="94" rx="9" fill="#FFFFFF" stroke="#D8D0C2" stroke-width="1.25" filter="url(#card-shadow)" />
+  <text x="569" y="368" text-anchor="middle" class="sans card-title">DOM &amp; Multi-Page Parser</text>
+  <text x="569" y="388" text-anchor="middle" class="sans card-body">title, summary, genre, date</text>
+  <text x="569" y="406" text-anchor="middle" class="sans card-body">keyphrases &amp; paginated body</text>
+  <text x="569" y="424" text-anchor="middle" class="mono card-mono-warm">overlay flag on retry</text>
+
+  <!-- Arrow 2C -> 2D -->
+  <line x1="662" y1="391" x2="691" y2="391" stroke="#5C554C" stroke-width="1.6" marker-end="url(#arrow)" />
+
+  <!-- Box 2D (Output) -->
+  <rect x="694" y="344" width="176" height="94" rx="9" fill="#ECF3EE" stroke="#8EB09C" stroke-width="1.35" filter="url(#card-shadow)" />
+  <text x="782" y="368" text-anchor="middle" class="sans out-title">Raw Article Corpus</text>
+  <text x="782" y="388" text-anchor="middle" class="mono out-mono">jpnn_{year}_batch_*.csv</text>
+  <text x="782" y="407" text-anchor="middle" class="sans out-stat">360,026 rows · 8 cols</text>
+  <text x="782" y="425" text-anchor="middle" class="sans card-body">Next: 8-step cleaning</text>
+
+  <!-- Reliability callout pills inside Stage 2 -->
+  <line x1="138" y1="438" x2="138" y2="458" stroke="#C89B54" stroke-width="1.25" stroke-dasharray="3 2.5" />
+  <rect x="50" y="458" width="394" height="54" rx="8" fill="#FFF9EC" stroke="#D8B372" stroke-width="1.15" stroke-dasharray="4 2.5" />
+  <text x="66" y="478" class="sans pill-title">Rate-Limit &amp; Memory Guard</text>
+  <text x="66" y="497" class="sans pill-body">Flushes every 5,000 articles to CSV, clears buffers, and pauses 20s</text>
+
+  <line x1="569" y1="438" x2="569" y2="458" stroke="#C89B54" stroke-width="1.25" stroke-dasharray="3 2.5" />
+  <rect x="476" y="458" width="394" height="54" rx="8" fill="#FFF9EC" stroke="#D8B372" stroke-width="1.15" stroke-dasharray="4 2.5" />
+  <text x="492" y="478" class="sans pill-title">Ad-Overlay Fault Tolerance</text>
+  <text x="492" y="497" class="sans pill-body">Up to 3 retries with 3s backoff when popups block DOM extraction</text>
+</svg>

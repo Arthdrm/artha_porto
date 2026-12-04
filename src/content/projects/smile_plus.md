@@ -10,14 +10,12 @@ logo:
     text: "S"
     bgColor: "bg-indigo-500"
 
-caseStudy:
-  challenge: "The finance department lacked dashboards because budget data lived in complex PDF files, requiring slow, error-prone manual extraction with zero budget for tooling."
-  solution: "I built SMILE+, a zero-budget ELT pipeline pairing a local Streamlit PDF-parsing app with a BigQuery/Dataform warehouse and cached Data Studio dashboards."
-  results:
-    - ""
+tags: ["Data Engineering", "Case Study", "BigQuery", "Dataform", "Streamlit", "Data Studio"]
 ---
 
 ## Overview
+
+---
 
 
 > A somewhat technical, somewhat personal recollection of what I built during my 6-month internship 😃
@@ -37,6 +35,8 @@ The whole orchestration of data transformation (SQL transform) is handled by Dat
 
 
 ## The Problems
+
+---
 
 
 What were the problems?
@@ -62,6 +62,8 @@ Also, at the time, I was given zero budget. So, I had to perform aggressive opti
 
 ## Building the PDF Parsing Algorithms
 
+---
+
 
 ![15.png](./images/smile_plus/15.png)
 
@@ -69,7 +71,7 @@ Let’s start with the most essential component, the PDF parsing algorithms. I h
 
 The tables in these PDF reports are formatted in a proprietary layout, with merged columns, multi-level headers, repeated content, mixed granularities and other anomalies that prevent them from being clean tables. Not only that, these tables also don’t contain all of the content; other important information may be found in the header, title, or the footer.
 
-The bottom line is, it’s a mess.
+For human consumption (execs & managers), the format might be fine, but for data infrastructure & dashboard consumption, it's a total mess.
 
 ![The Current State of Affairs](./images/smile_plus/Freedesign_(4).png)
 
@@ -201,6 +203,8 @@ Overall Workflow For Developing The Parsing Algorithms
 
 ## Designing the Data Warehouse with BigQuery
 
+---
+
 
 
 ![Freedesign (21).png](./images/smile_plus/Freedesign_(21).png)
@@ -263,6 +267,8 @@ One exception to this was the date dimension table (`dim_date`) , which resides 
 Date Dimension Table
 
 ## Orchestrating Data Transformations With Dataform
+
+---
 
 
 
@@ -568,6 +574,8 @@ The reason why I set the workflow to run on demand rather than on a recurring sc
 
 ## Building the Ingestion Pipeline With Streamlit
 
+---
+
 
 
 ![12.png](./images/smile_plus/12.png)
@@ -620,6 +628,8 @@ Finally, here’s a little demo of SMILE+ main features:
 
 ## Designing Dashboards With Data Studio (Looker Studio)
 
+---
+
 
 
 ![11.png](./images/smile_plus/11.png)
@@ -655,6 +665,8 @@ Cons:
 With this approach, there was a problem with dashboards that display historical daily snapshot data. To prevent the underlying data from exceeding the 100 MB cap, I had to put a year-to-date limit on the Extract Data source. This means users cannot view snapshot data from previous years. To compensate for this, for longer-term trends (for example, yearly trends), I created a dedicated marts table which performs yearly aggregations to capture the bigger trends.
 
 ## Closing
+
+---
 
 
 

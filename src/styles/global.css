@@ -257,7 +257,7 @@ pre.astro-code::-webkit-scrollbar-thumb {
     @apply [&>figure.notion-figure]:my-6 [&>figure.notion-figure>img]:rounded-lg [&>figure.notion-figure>img]:shadow-md [&>figure.notion-figure>video]:rounded-lg [&>figure.notion-figure>video]:shadow-md [&>figure.notion-figure>video]:w-full;
     @apply [&>figure.notion-figure>figcaption]:mt-3 [&>figure.notion-figure>figcaption]:text-sm [&>figure.notion-figure>figcaption]:text-foreground/60 [&>figure.notion-figure>figcaption]:leading-relaxed;
     @apply [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-5 [&_ul_ul]:list-[circle] [&_ul_ul]:mt-2 [&_ul_ul]:mb-2 [&_ol_ul]:list-[circle] [&_ol_ul]:mt-2 [&_ol_ul]:mb-2 [&_ul>li]:mb-2.5 [&_ul>li]:marker:text-gray-500 [&_ul>li]:leading-[1.8] [&_ol>li]:mb-2.5 [&_ol>li]:marker:text-gray-500 [&_ol>li]:leading-[1.8];
-    @apply [&>hr]:my-8 [&>hr]:border-gray-200;
+    @apply [&>hr]:my-8 [&>hr]:border-gray-200 [&>h2:has(+hr)]:mb-3 [&>h2+hr]:mt-0 [&>h2+hr]:mb-6 [&>h2+hr]:border-gray-300 [&>h2+hr]:border-t-[1.5px];
     @apply [&>table]:w-full [&>table]:my-7 [&>table]:text-base [&>table>thead>tr>th]:border [&>table>thead>tr>th]:border-gray-300 [&>table>thead>tr>th]:p-2 [&>table>thead>tr>th]:bg-gray-100 [&>table>tbody>tr>td]:border [&>table>tbody>tr>td]:border-gray-300 [&>table>tbody>tr>td]:p-2;
   }
 

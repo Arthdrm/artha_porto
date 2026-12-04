@@ -18,7 +18,7 @@ const rolesJSON = JSON.stringify([
 
 <Layout
   title="Artha Portfolio"
-  description="Data Specialist with expertise in Google BigQuery warehousing, automated Dataform pipelines, Python ETL workflows, and machine learning solutions."
+  description="Aspiring Engineer with expertise in Google BigQuery warehousing, automated Dataform pipelines, Python ETL workflows, and machine learning solutions."
   keywords="Data Engineer, Data Scientist, Data Analyst, Google BigQuery, Dataform, Python, ETL, Machine Learning, Looker Studio, Bali"
   type="profile"
   tags={company.specialties}
@@ -53,9 +53,12 @@ const rolesJSON = JSON.stringify([
         <h1 class="text-balance font-semibold text-2xl">
           {company.name}
         </h1>
-        <h2 class="text-balance font-normal text-2xl">
-          Data <span class="typed" id="typed-roles" data-roles={rolesJSON}></span><span class="typed-cursor" aria-hidden="true">|</span>
-        </h2>
+        <div class="flex flex-col gap-0.5">
+          <h2 class="text-balance font-normal text-2xl">
+            Data <span class="typed" id="typed-roles" data-roles={rolesJSON}></span><span class="typed-cursor" aria-hidden="true">|</span>
+          </h2>
+          <p class="text-xs text-gray-400">(In Training)</p>
+        </div>
         <p class="text-sm text-gray-500">{company.longDescription}</p>
       </div>
       <div class="flex items-center gap-3">
