@@ -63,7 +63,7 @@ Automatic text summarization broadly falls into two paradigms:
 - **Extractive Summarization** → Selects and stitches together existing sentences directly from the source text. It is easier to keep factual, but often reads choppy and unnatural.
 - **Abstractive Summarization** → Synthesizes and paraphrases the core message into new sentences, much like a human editor. It reads much more naturally, though it is significantly harder to model—especially in lower-resource languages like Indonesian.
 
-From a data science and modeling perspective, this experiment tackled three concrete bottlenecks in Indonesian abstractive summarization:
+From a data science and modeling perspective, this experiment tackled two concrete bottlenecks in Indonesian abstractive summarization:
 
 1. **Unstructured, Truncation-Prone Inputs** → Feeding only raw article bodies into a Transformer capped at `512` tokens forces the encoder to infer the central theme from long prose alone, while risking truncation on multi-page news articles. Could prepending structured metadata (titles and keyphrases) give the encoder a stronger inductive bias?
 2. **Hyperparameter Sensitivity vs. Input Engineering** → Fine-tuning a ~130M-parameter sequence-to-sequence model on a large corpus is expensive, and practitioners often debate whether to spend compute budget tuning optimizer/regularization hyperparameters (`learning_rate`, `weight_decay`, `dropout_rate`) or improving the input representation itself.
@@ -105,7 +105,7 @@ async def scrape_article_content(url):
 
 To keep the scraper stable across hundreds of thousands of requests, I processed URLs in batches of 5,000 with a 20-second cooldown between batches.
 
-At the end, I succesfuly retrieved around 360k articles spanning across multiple genres such as entertainment, politics, lifestyle and economy.
+At the end, I successfully retrieved around 360k articles spanning across multiple genres such as entertainment, politics, lifestyle and economy.
 
 <aside>
 
@@ -145,13 +145,13 @@ def text_cleaning(input_string):
 
 Here is what each of the seven stages does:
 
-1. **Lowercasing (`lowercase`)** → Converts all characters to lowercase so identical words with different capitalization (such as headlines, acronyms, or sentence-initial words) are normalized into a single representation.
-2. **Link & HTML Entity Cleanup (`remove_link`)** → Strips out URLs and domain links (like embedded `jpnn.com` or `https://...` references) that carry no summarization value, and decodes `&amp;` back to `&`.
-3. **Non-ASCII Removal (`remove_accented`)** → Replaces non-ASCII characters (including stray encoding artifacts like `Â` and smart quotes) with spaces to keep the character set clean.
-4. **Parenthetical & Pipe Removal (`remove_parentheses`)** → Clears out text inside `(...)` or `|...|` (such as inline dates, photo credits, or editorial tags) while leaving the outer delimiters for the next punctuation pass.
-5. **Punctuation Filtering (`remove_punc`)** → Removes all characters except lowercase letters, digits, periods, commas, and spaces, stripping leftover brackets, pipes, and miscellaneous symbols.
-6. **Irrelevant Period Removal (`remove_num_dot`)** → Strips periods directly adjacent to digits (`1.`, `2.`, or decimals) and `#` so list numbering does not trick sentence tokenizers into false sentence splits during saliency analysis and evaluation.
-7. **Whitespace Normalization (`re.sub(..., ' ', ...).strip()`)** → Collapses repeated spaces left behind by earlier substitutions into a single space and trims leading and trailing whitespace.
+1. **Lowercasing** → Converts all characters to lowercase so identical words with different capitalization (such as headlines, acronyms, or sentence-initial words) are normalized into a single representation.
+2. **Link & HTML Entity Cleanup** → Strips out URLs and domain links (like embedded `jpnn.com` or `https://...` references) that carry no summarization value, and decodes `&amp;` back to `&`.
+3. **Non-ASCII Removal** → Replaces non-ASCII characters (including stray encoding artifacts like `Â` and smart quotes) with spaces to keep the character set clean.
+4. **Parenthetical & Pipe Removal** → Clears out text inside `(...)` or `|...|` (such as inline dates, photo credits, or editorial tags) while leaving the outer delimiters for the next punctuation pass.
+5. **Punctuation Filtering** → Removes all characters except lowercase letters, digits, periods, commas, and spaces, stripping leftover brackets, pipes, and miscellaneous symbols.
+6. **Irrelevant Period Removal** → Strips periods directly adjacent to digits (`1.`, `2.`, or decimals) and `#` so list numbering does not trick sentence tokenizers into false sentence splits during saliency analysis and evaluation.
+7. **Whitespace Normalization** → Collapses repeated spaces left behind by earlier substitutions into a single space and trims leading and trailing whitespace.
 
 Finally, post-text filtering kept the dataset genuinely abstractive:
 
@@ -236,7 +236,7 @@ Working on a TPU VM (where the Python host and TPU device live on the same machi
 
 - **Static Shapes & `tf.data.Dataset` Pipeline** → XLA compilation happens implicitly on TPU (no need to pass `jit_compile=True`), which means every batch must have fixed static shapes. I padded all tokenized inputs to `512` and targets to `35` (`padding='max_length'`), converted Hugging Face datasets into immutable `tf.data.Dataset` objects in 10,000-row slices to avoid host RAM spikes, and batched them with `drop_remainder=True`, `.repeat()` on train, and `.prefetch(tf.data.AUTOTUNE)`.
 - **Batching & Replica-Scaled Learning Rate** → Each core processed `INDIVIDUAL_BATCH_SIZE = 32`, giving a `GLOBAL_BATCH_SIZE = 256` across the 8 replicas via `strategy.experimental_distribute_dataset(...)`. Both `TFPegasusForConditionalGeneration` and `AdamWeightDecay` were instantiated inside `with strategy.scope():`, with the learning rate scaled linearly by replica count (`lr = base_lr * strategy.num_replicas_in_sync`, defaulting to `base_lr = 2e-5` and `weight_decay_rate = 0.01`).
-- **Reducing Host Overhead With `steps_per_execution`** → Passing `steps_per_execution=15` (tuned between 10 and 20 across runs) inside `model.compile()` lets the TPU run multiple training steps per host round-trip, keeping the cores fed instead of idling on Python overhead.
+- **Reducing Host Overhead** → Passing `steps_per_execution=15` (tuned between 10 and 20 across runs) inside `model.compile()` lets the TPU run multiple training steps per host round-trip, keeping the cores fed instead of idling on Python overhead.
 - **Session Deadlocks & Keep-Alive Pings** → Two practical TPU headaches showed up early. First, failing to shut down a previous cluster connection properly can deadlock the TPU and trigger `FindAndLoadTpuLibrary failed with ABORTED` on `/tmp/libtpu_lockfile` ("The TPU is already in use by another process"). Preventing it meant always terminating the session cleanly when done, and recovering from it meant checking which process was holding `/dev/accel0` (`sudo lsof -w /dev/accel0`), stopping that process, and removing the stale lockfile (`sudo rm /tmp/libtpu_lockfile`) if the error persisted. Second, idle timeouts during long interactive analysis could drop the session, so I added a `keep_alive_distributed(interval=30)` helper that ran a tiny `@tf.function` dummy op across all replicas via `strategy.run(dummy_step)` every 30 seconds.
 - **Resource Monitoring** → Unlike GPUs, where resource usage can be easily monitored through `nvidia-smi`, TPUs do not give us a quick utilization printout in the terminal. Following Google Cloud TPU guidance, I used GCP's host CPU utilization chart as a proxy to confirm that the input pipeline and TPU workers were actively running rather than stalled.
 
